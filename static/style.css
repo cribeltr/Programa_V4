@@ -1,0 +1,171 @@
+:root {
+    --azul: #16435c;
+    --azul-claro: #2c6e91;
+    --gris: #5f6b76;
+    --gris-borde: #d6dde2;
+    --fondo: #f4f6f8;
+    --rojo: #b22222;
+    --verde: #1f7a3a;
+    --blanco: #ffffff;
+    --sombra: 0 1px 2px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
+    --radio: 6px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--fondo);
+    color: #1f2a36;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.cabecera {
+    background: var(--azul);
+    color: var(--blanco);
+    padding: 18px 24px;
+    border-bottom: 4px solid var(--azul-claro);
+}
+.cabecera h1 { margin: 0; font-size: 1.35rem; font-weight: 600; letter-spacing: .2px; }
+.cabecera .sub { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
+
+.contenedor {
+    max-width: 920px;
+    margin: 24px auto;
+    padding: 0 16px;
+}
+
+.banner {
+    border-radius: var(--radio);
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    font-size: .95rem;
+    box-shadow: var(--sombra);
+}
+.banner-error { background: #fbecec; color: var(--rojo); border: 1px solid #e9c1c1; }
+.banner-ok    { background: #ecf6ee; color: var(--verde); border: 1px solid #c4dec9; }
+
+form {
+    background: var(--blanco);
+    border: 1px solid var(--gris-borde);
+    border-radius: var(--radio);
+    padding: 20px;
+    box-shadow: var(--sombra);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 18px;
+}
+@media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+label > span {
+    font-size: .8rem;
+    color: var(--gris);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    font-weight: 600;
+}
+input[type="text"],
+input[type="date"] {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--gris-borde);
+    border-radius: var(--radio);
+    font: inherit;
+    color: inherit;
+    background: var(--blanco);
+    transition: border-color .15s, box-shadow .15s;
+}
+input:focus {
+    outline: none;
+    border-color: var(--azul-claro);
+    box-shadow: 0 0 0 3px rgba(44,110,145,.18);
+}
+input:invalid:not(:placeholder-shown):not(:focus) {
+    border-color: var(--rojo);
+}
+
+.acciones {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn {
+    appearance: none;
+    border: 1px solid transparent;
+    font: inherit;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: var(--radio);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background .15s, border-color .15s, color .15s;
+}
+.primario { background: var(--azul); color: #fff; }
+.primario:hover:not(:disabled) { background: var(--azul-claro); }
+.primario:disabled { opacity: .65; cursor: progress; }
+.secundario { background: transparent; color: var(--azul); border-color: var(--gris-borde); }
+.secundario:hover { background: #eef2f5; }
+
+.atajos {
+    margin-left: auto;
+    color: var(--gris);
+    font-size: .8rem;
+}
+
+.spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: girar .8s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.recientes {
+    margin-top: 28px;
+    background: var(--blanco);
+    border: 1px solid var(--gris-borde);
+    border-radius: var(--radio);
+    padding: 18px 20px;
+    box-shadow: var(--sombra);
+}
+.recientes h2 { margin: 0 0 10px; font-size: 1rem; color: var(--azul); }
+.lista { list-style: none; margin: 0; padding: 0; }
+.lista li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #eef2f5;
+    font-size: .92rem;
+}
+.lista li:last-child { border-bottom: none; }
+.lista a { color: var(--azul-claro); text-decoration: none; font-weight: 500; }
+.lista a:hover { text-decoration: underline; }
+.lista .meta { color: var(--gris); font-size: .8rem; }
+.vacio { color: var(--gris); font-style: italic; }
+
+.pie {
+    text-align: center;
+    color: var(--gris);
+    margin: 20px 0 30px;
+}
