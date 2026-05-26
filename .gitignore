@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Reportes generados (runtime)
+reportes/*.pdf
+reportes/.tmp_*
+
+# Validación visual
+diff.png
+diff_p*.png
+
+# Archivos temporales de Excel
+~$*
+*.tmp
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Claude Code local settings
+.claude/settings.local.json
