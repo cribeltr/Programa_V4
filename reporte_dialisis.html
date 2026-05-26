@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reporte de Mantención · Diálisis</title>
+<style>
+    :root {
+        --azul: #16435c;
+        --gris-borde: #999;
+        --gris-suave: #d6dde2;
+        --texto: #1f2a36;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #eef2f5; color: var(--texto); font-family: Calibri, "Segoe UI", Arial, sans-serif; }
+
+    /* =========================== INTERFAZ =========================== */
+    .ui {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 16px;
+    }
+    .ui h1 { color: var(--azul); font-size: 1.2rem; margin: 0 0 12px; }
+    .panel {
+        background: #fff;
+        padding: 16px;
+        border: 1px solid var(--gris-suave);
+        border-radius: 6px;
+        margin-bottom: 16px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; }
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+    .grid label { display: flex; flex-direction: column; gap: 3px; font-size: .82rem; color: #5f6b76; }
+    .grid input { padding: 7px 9px; border: 1px solid #ccc; border-radius: 4px; font: inherit; color: var(--texto); }
+    .acciones { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .btn {
+        appearance: none; border: 1px solid transparent;
+        padding: 8px 16px; border-radius: 4px; cursor: pointer;
+        font: inherit; font-weight: 600;
+    }
+    .btn-primario { background: var(--azul); color: #fff; }
+    .btn-primario:hover { background: #2c6e91; }
+    .btn-secundario { background: transparent; color: var(--azul); border-color: #ccc; }
+    .btn-secundario:hover { background: #eef2f5; }
+    .ayuda { font-size: .8rem; color: #5f6b76; margin-top: 8px; }
+
+    /* =========================== REPORTE =========================== */
+    .reporte {
+        background: #fff;
+        width: 8.5in;
+        min-height: 11in;
+        margin: 0 auto;
+        padding: 0.75in 0.354in;
+        box-shadow: 0 2px 10px rgba(0,0,0,.08);
+        color: #000;
+        font-size: 10pt;
+        line-height: 1.15;
+    }
+    .reporte h2, .reporte h3 { margin: 0; }
+    .reporte table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+    .reporte td, .reporte th {
+        border: 1px solid #000;
+        padding: 2px 4px;
+        vertical-align: middle;
+        font-size: 10pt;
+    }
+    .reporte .sinborde td, .reporte .sinborde th { border: none; }
+    .center { text-align: center; }
+    .right  { text-align: right; }
+    .bold   { font-weight: bold; }
+    .head-hospital {
+        text-align: center;
+        font-weight: bold;
+        font-size: 12pt;
+        padding: 8px 0;
+    }
+    .head-hospital small { display: block; font-weight: normal; font-size: 9pt; }
+    .titulo-reporte { font-weight: bold; text-align: center; font-size: 10pt; }
+    .titulo-tipo    { font-weight: bold; text-align: center; padding: 4px 0; }
+    .bloque-carpeta { display: inline-block; min-width: 60px; font-weight: bold; font-size: 14pt; text-align: center; padding: 0 8px; }
+    .bloque-seccion {
+        font-weight: bold;
+        text-align: center;
+        background: #f0f0f0;
+    }
+    .marca-x { display: inline-block; width: 22px; height: 18px; text-align: center; font-weight: bold; font-size: 12pt; }
+    .firma {
+        height: 1.3in;
+        font-size: 9pt;
+        vertical-align: bottom;
+        text-align: center;
+        padding-bottom: 4px;
+    }
+    .nota-pequena { font-size: 8.5pt; }
+
+    /* Anchos de columna para las tablas principales */
+    .col-item   { width: 42%; }
+    .col-pasa, .col-falla, .col-na, .col-realizado { width: 8%; }
+    .col-obs    { width: 34%; }
+
+    /* =========================== IMPRESIÓN =========================== */
+    @page { size: Letter portrait; margin: 0.5in 0.354in; }
+    @media print {
+        body { background: #fff; }
+        .ui, .no-print { display: none !important; }
+        .reporte {
+            box-shadow: none;
+            margin: 0;
+            padding: 0;
+            width: auto;
+            min-height: 0;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="ui no-print">
+    <h1>Reporte de Mantención · Máquina de Diálisis</h1>
+
+    <div class="panel">
+        <div class="grid">
+            <label>Carpeta N°<input id="f-carpeta" type="text" inputmode="numeric"></label>
+            <label>Servicio<input id="f-servicio" type="text"></label>
+            <label>Equipo<input id="f-equipo" type="text"></label>
+            <label>Marca<input id="f-marca" type="text"></label>
+            <label>Modelo<input id="f-modelo" type="text"></label>
+            <label>N° Serie<input id="f-serie" type="text"></label>
+            <label>N° Inventario<input id="f-inventario" type="text"></label>
+            <label>Fecha<input id="f-fecha" type="date"></label>
+        </div>
+        <div class="acciones">
+            <button id="btn-imprimir" class="btn btn-primario" type="button">Imprimir / Guardar como PDF</button>
+            <button id="btn-limpiar"  class="btn btn-secundario" type="button">Limpiar</button>
+        </div>
+        <p class="ayuda">
+            Los datos se aplican automáticamente al reporte de abajo. Las marcas <em>Pasa/Falla/N/A</em>
+            y las observaciones se editan directamente sobre la vista del reporte. Cuando esté listo,
+            pulsar <strong>Imprimir / Guardar como PDF</strong> (Ctrl+P) y elegir destino
+            <em>Guardar como PDF</em> · tamaño Carta · vertical.
+        </p>
+    </div>
+</div>
+
+<!-- =========================== REPORTE =========================== -->
+<div class="reporte" id="reporte">
+    <table class="sinborde">
+        <colgroup>
+            <col style="width:60%"><col style="width:25%"><col style="width:15%">
+        </colgroup>
+        <tr>
+            <td class="head-hospital">
+                HOSPITAL DOCTOR HERNÁN HENRIQUEZ ARAVENA
+                <small>Subdepartamento de Equipamiento Clínico</small>
+            </td>
+            <td class="right bold" style="vertical-align:bottom;">Carpeta N°</td>
+            <td class="center"><span class="bloque-carpeta" id="r-carpeta">&nbsp;</span></td>
+        </tr>
+    </table>
+
+    <table style="margin-top:4px;">
+        <tr>
+            <td class="titulo-reporte" colspan="3">REPORTE TECNICO</td>
+        </tr>
+        <tr>
+            <td class="titulo-tipo" colspan="3">MANTENCION MAQUINA DE DIALISIS</td>
+        </tr>
+        <tr>
+            <td class="right bold" style="width:25%;">TIPO DE MANTENCION:</td>
+            <td class="center bold" style="width:25%;">PREVENTIVA</td>
+            <td class="nota-pequena center" style="width:50%;">
+                Si no corresponde por tipo de equipo, se debe indicar N/A
+            </td>
+        </tr>
+    </table>
+
+    <table style="margin-top:4px;">
+        <colgroup>
+            <col style="width:12%"><col style="width:38%"><col style="width:12%"><col style="width:38%">
+        </colgroup>
+        <tr>
+            <td class="right bold">Servicio:</td>
+            <td id="r-servicio">&nbsp;</td>
+            <td class="right bold">Nº Serie:</td>
+            <td class="center bold" id="r-serie">&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="right bold">Equipo:</td>
+            <td id="r-equipo">&nbsp;</td>
+            <td class="right bold">Nº Inventario:</td>
+            <td class="center bold" id="r-inventario">&nbsp;</td>
+        </tr>
+        <tr>
+            <td class="right bold">Marca:</td>
+            <td id="r-marca">&nbsp;</td>
+            <td class="right bold">Modelo:</td>
+            <td class="bold" id="r-modelo">&nbsp;</td>
+        </tr>
+        <tr>
+            <td colspan="2"></td>
+            <td class="right bold">Fecha:</td>
+            <td class="center bold" id="r-fecha">&nbsp;</td>
+        </tr>
+    </table>
+
+    <table style="margin-top:6px;">
+        <tr><td class="bloque-seccion">Lista de chequeo</td></tr>
+    </table>
+
+    <!-- Bloque 1: Pruebas de seguridad -->
+    <table style="margin-top:2px;">
+        <colgroup>
+            <col class="col-item"><col class="col-pasa"><col class="col-falla"><col class="col-na"><col class="col-obs">
+        </colgroup>
+        <tr>
+            <th class="center">Items:</th>
+            <th class="center" colspan="3">Estado</th>
+            <th class="center">OBSERVACIONES</th>
+        </tr>
+        <tr>
+            <td class="bold">Pruebas de seguridad</td>
+            <th class="center">Pasa</th><th class="center">Falla</th><th class="center">N/A</th>
+            <td contenteditable="true"></td>
+        </tr>
+        <tr><td>Estado Mecánico y Físico</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Prueba de Seguridad Eléctricas</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Alarmas Acústica y Luminosa</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Hermeticidad</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+
+        <tr>
+            <td class="bold">Pruebas hidráulicas</td>
+            <th class="center">Pasa</th><th class="center">Falla</th><th class="center">N/A</th>
+            <td contenteditable="true"></td>
+        </tr>
+        <tr><td>Presiones de entrada agua (según periodicidad)</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Presión de carga (según periodicidad)</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Presión negativa (según periodicidad)</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Presión de cámara de balance a 800 ml/m (según periodicidad)</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Control de flujo de líquido de diálisis (según periodicidad)</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Presión del líquido de diálisis (según periodicidad)</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+
+        <tr>
+            <td class="bold">Sistemas de ultra filtración y Bombas de Membrana</td>
+            <th class="center">Pasa</th><th class="center">Falla</th><th class="center">N/A</th>
+            <td contenteditable="true"></td>
+        </tr>
+        <tr><td>Bomba 60 carreras 60 ml ± 0,5 ml (según periodicidad)</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Volúmenes medios de cámara de balance (según periodicidad)</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Comprobar volumen de bomba de concentrado (según periodicidad)</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Comprobar volumen de bomba de bicarbonato (según periodicidad)</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+
+        <tr>
+            <td class="bold">Funcionamiento en modo de Diálisis</td>
+            <th class="center">Pasa</th><th class="center">Falla</th><th class="center">N/A</th>
+            <td contenteditable="true"></td>
+        </tr>
+        <tr><td>Temperatura 37 °C ± 0,5 °C (según periodicidad)</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Conductividad según valor de referencia en mS/cm (según periodicidad)</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+    </table>
+
+    <table style="margin-top:6px;">
+        <tr><td class="bloque-seccion">Actividades de mantenimiento preventivo</td></tr>
+    </table>
+
+    <table style="margin-top:2px;">
+        <colgroup>
+            <col class="col-item"><col class="col-realizado"><col class="col-na"><col class="col-obs" style="width:42%">
+        </colgroup>
+        <tr>
+            <th class="center">Actividad</th>
+            <th class="center">Realizado</th>
+            <th class="center">N/A</th>
+            <th class="center">OBSERVACIONES</th>
+        </tr>
+        <tr><td>Limpieza de filtros aire</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Limpieza general de la estructura</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Limpieza interna</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Cambio de tubos contaminados o deteriorados</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+        <tr><td>Revisión de filtro de entrada de agua</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+    </table>
+
+    <table style="margin-top:6px;">
+        <colgroup>
+            <col style="width:50%"><col style="width:14%"><col style="width:36%">
+        </colgroup>
+        <tr>
+            <td class="right bold" rowspan="2">Estado final del equipo (marcar con X)</td>
+            <td class="center">Equipo Operativo</td>
+            <td class="center"><span class="marca-x" contenteditable="true">&nbsp;</span></td>
+        </tr>
+        <tr>
+            <td class="center">Equipo Fuera de Servicio</td>
+            <td class="center"><span class="marca-x" contenteditable="true">&nbsp;</span></td>
+        </tr>
+    </table>
+
+    <table style="margin-top:10px;">
+        <tr>
+            <td class="firma">Nombre Empresa Convenio /<br>Nombre y Firma Técnico Ejecutor</td>
+            <td class="firma">Nombre y Firma Técnico Subdepartamento<br>de Equipamiento Clínico</td>
+            <td class="firma">Nombre y Firma Jefe Subdepartamento<br>de Equipamiento Clínico</td>
+        </tr>
+    </table>
+</div>
+
+<script>
+(() => {
+    "use strict";
+
+    const campos = ["carpeta", "servicio", "equipo", "marca", "modelo", "serie", "inventario", "fecha"];
+
+    function setHoy() {
+        const inp = document.getElementById("f-fecha");
+        if (!inp.value) {
+            const d = new Date();
+            inp.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+        }
+    }
+
+    function fmtFecha(iso) {
+        if (!iso) return "";
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+        return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
+    }
+
+    function sincronizar() {
+        campos.forEach((c) => {
+            const v = document.getElementById("f-" + c).value || "";
+            const out = document.getElementById("r-" + c);
+            if (!out) return;
+            out.textContent = c === "fecha" ? fmtFecha(v) : v;
+            if (!v) out.innerHTML = "&nbsp;";
+        });
+    }
+
+    campos.forEach((c) => {
+        document.getElementById("f-" + c).addEventListener("input", sincronizar);
+    });
+
+    document.getElementById("btn-imprimir").addEventListener("click", () => window.print());
+
+    document.getElementById("btn-limpiar").addEventListener("click", () => {
+        campos.forEach((c) => { document.getElementById("f-" + c).value = ""; });
+        document.querySelectorAll('#reporte [contenteditable="true"]').forEach((el) => { el.textContent = ""; });
+        setHoy();
+        sincronizar();
+        document.getElementById("f-carpeta").focus();
+    });
+
+    // Ctrl+P → imprimir nativamente; Ctrl+L → limpiar
+    document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "l") {
+            e.preventDefault();
+            document.getElementById("btn-limpiar").click();
+        }
+    });
+
+    setHoy();
+    sincronizar();
+})();
+</script>
+</body>
+</html>
