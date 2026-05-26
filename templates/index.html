@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reporte de Mantención · Diálisis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="cabecera">
+    <h1>Reporte de Mantención</h1>
+    <p class="sub">Máquina de Diálisis · Hospital Hernán Henríquez Aravena</p>
+</header>
+
+<main class="contenedor">
+    <div id="banner-error" class="banner banner-error" hidden></div>
+    <div id="banner-ok" class="banner banner-ok" hidden></div>
+
+    <form id="formulario" autocomplete="off" novalidate>
+        <div class="grid">
+            <label>
+                <span>Carpeta N°</span>
+                <input name="carpeta" type="text" required inputmode="numeric" autofocus>
+            </label>
+
+            <label>
+                <span>Servicio</span>
+                <input name="servicio" type="text" required>
+            </label>
+
+            <label>
+                <span>Equipo</span>
+                <input name="equipo" type="text" required>
+            </label>
+
+            <label>
+                <span>Marca</span>
+                <input name="marca" type="text" required>
+            </label>
+
+            <label>
+                <span>Modelo</span>
+                <input name="modelo" type="text" required>
+            </label>
+
+            <label>
+                <span>N° Serie</span>
+                <input name="serie" type="text" required>
+            </label>
+
+            <label>
+                <span>N° Inventario</span>
+                <input name="inventario" type="text" required>
+            </label>
+
+            <label>
+                <span>Fecha</span>
+                <input name="fecha" type="date" required>
+            </label>
+        </div>
+
+        <div class="acciones">
+            <button type="submit" id="btn-generar" class="btn primario">
+                <span class="texto">Generar PDF</span>
+                <span class="spinner" hidden></span>
+            </button>
+            <button type="button" id="btn-limpiar" class="btn secundario">
+                Limpiar formulario
+            </button>
+            <span class="atajos">Enter = enviar · Ctrl+L = limpiar</span>
+        </div>
+    </form>
+
+    <section class="recientes">
+        <h2>Últimos reportes generados</h2>
+        <ul id="lista-reportes" class="lista">
+            <li class="vacio">Aún no hay reportes.</li>
+        </ul>
+    </section>
+</main>
+
+<footer class="pie">
+    <small>Servidor local · 127.0.0.1 · No exponer a la red</small>
+</footer>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
